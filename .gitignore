@@ -1,0 +1,22 @@
+# Docker volumes / локальные данные БД
+postgres_data/
+pgdata/
+mysql_data/
+redis_data/
+data/
+volumes/
+
+# Сборка и зависимости
+node_modules/
+bin/
+obj/
+.vs/
+dist/
+build/
+
+# Секреты и логи
+.env
+.env.*
+*.log
+
+

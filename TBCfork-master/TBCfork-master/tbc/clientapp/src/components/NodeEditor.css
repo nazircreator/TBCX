@@ -1,0 +1,179 @@
+
+.node-editor-container {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+}
+
+.sidebar {
+    width: 240px;
+    flex: 0 0 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.sidebar-head {
+    display: flex;
+    align-items: center;
+}
+
+.sidebar h3 {
+    font-size: 0.95rem;
+}
+
+.sidebar-field {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.sidebar .form-input {
+    margin-top: 4px;
+    font-size: 0.83rem;
+}
+
+.sidebar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sidebar .app-button {
+    width: 100%;
+}
+
+.form-error {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+}
+
+.stack-8 > * + * {
+    margin-top: 6px;
+}
+
+.node-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.node-palette button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 5px 7px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.node-palette button:hover {
+    background: var(--surface-sunken);
+    color: var(--text);
+}
+
+.node-palette .palette-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.canvas-area {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.canvas-area .react-flow {
+    background: var(--surface-soft);
+}
+
+.canvas-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.canvas-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.canvas-empty .empty-title {
+    font-weight: 400;
+    color: var(--text-faint);
+}
+
+.react-flow__controls {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: none;
+}
+
+.react-flow__controls-button {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    fill: var(--text-muted);
+}
+
+.react-flow__controls-button:hover {
+    background: var(--surface-soft);
+    fill: var(--text);
+}
+
+.react-flow__attribution {
+    background: transparent;
+    color: var(--text-faint);
+    font-size: 0.66rem;
+}
+
+.react-flow__edge-path {
+    stroke: var(--edge);
+    stroke-width: 1.4;
+}
+
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+    stroke: var(--accent);
+}
+
+.structure-output {
+    display: none;
+}

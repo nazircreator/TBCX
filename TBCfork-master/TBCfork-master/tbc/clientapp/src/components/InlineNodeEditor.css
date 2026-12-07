@@ -1,0 +1,95 @@
+
+.inline-editor {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    width: 244px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-pop);
+}
+
+.inline-editor::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 18px;
+    width: 10px;
+    height: 10px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    transform: rotate(45deg);
+}
+
+.inline-editor .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 9px;
+}
+
+.inline-editor .field label {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.inline-editor .field input[type="text"],
+.inline-editor .field input[type="number"],
+.inline-editor .field textarea,
+.inline-editor .field select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.83rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inline-editor .field textarea {
+    resize: vertical;
+    min-height: 58px;
+}
+
+.inline-editor .field input:focus,
+.inline-editor .field textarea:focus,
+.inline-editor .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.inline-editor .field.checkbox-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.inline-editor .field.checkbox-row label {
+    margin: 0;
+}
+
+.inline-editor .field input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.inline-editor .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+}

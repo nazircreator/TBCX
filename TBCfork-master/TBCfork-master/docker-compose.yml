@@ -1,0 +1,58 @@
+version: '3.8'
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - api
+
+  frontend:
+    build:
+      context: ./tbc/clientapp
+      dockerfile: Dockerfile
+    container_name: tbc_Frontend
+    expose:
+      - "80"
+
+  api:
+    build:
+      context: ./tbc
+      dockerfile: Dockerfile
+    container_name: tbc_Api
+    expose:
+      - "80"
+    depends_on:
+      - db
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - DOCKER_API_VERSION=1.44
+      - ConnectionStrings__Default=Host=db;Port=5432;Database=tbcdb;Username=postgres;Password=secret
+
+  db:
+    image: postgres:17
+    container_name: tbc_Db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: tbcdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:
