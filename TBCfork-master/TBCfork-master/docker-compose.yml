@@ -20,6 +20,7 @@ services:
       - "80"
 
   api:
+    env_file: .env
     build:
       context: ./tbc
       dockerfile: Dockerfile
@@ -35,17 +36,16 @@ services:
     environment:
       - DOCKER_HOST=unix:///var/run/docker.sock
       - DOCKER_API_VERSION=1.44
-      - ConnectionStrings__Default=Host=db;Port=5432;Database=tbcdb;Username=postgres;Password=secret
+      - ConnectionStrings__Default=Host=db;Port=5432;Database=tbcdb;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
 
   db:
+    env_file: .env
     image: postgres:17
     container_name: tbc_Db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: tbcdb
-    ports:
-      - "5433:5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Concurrent;
+using System.Threading.Channels;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -126,6 +127,31 @@ var bot = new TelegramBotClient(botToken);
             web.MapGet("/api/stats", () => Results.Json(store.Stats()));
             web.MapGet("/api/logs", (int? limit) => Results.Json(store.Recent(limit ?? 200)));
             web.MapGet("/health", () => Results.Text("ok"));
+            web.MapGet("/api/events", async (HttpContext ctx) =>
+            {
+                ctx.Response.ContentType = "text/event-stream";
+                ctx.Response.Headers.CacheControl = "no-store";
+                ctx.Response.Headers.Connection = "keep-alive";
+
+                var channel = Channel.CreateBounded<object>(32);
+                var sub = store.Subscribe(channel.Writer);
+
+                try
+                {
+                    await ctx.Response.WriteAsync("data: {}\n\n", ctx.RequestAborted);
+                    await ctx.Response.Body.FlushAsync(ctx.RequestAborted);
+
+                    await foreach (var data in channel.Reader.ReadAllAsync(ctx.RequestAborted))
+                    {
+                        var json = System.Text.Json.JsonSerializer.Serialize(data);
+                        await ctx.Response.WriteAsync("data: ", ctx.RequestAborted);
+                        await ctx.Response.WriteAsync(json, ctx.RequestAborted);
+                        await ctx.Response.WriteAsync("\n\n", ctx.RequestAborted);
+                        await ctx.Response.Body.FlushAsync(ctx.RequestAborted);
+                    }
+                }
+                finally { store.Unsubscribe(sub); }
+            });
 
             _ = web.RunAsync();
             Console.WriteLine($"[Bot] интерфейс: {BotConfig.WebUrl}");
@@ -522,6 +548,22 @@ namespace GeneratedBot
     internal sealed class BotStore
     {
         private readonly string _connectionString;
+        private readonly object _subLock = new();
+        private readonly List<ChannelWriter<object>> _subs = new();
+
+        public IDisposable Subscribe(ChannelWriter<object> writer)
+        {
+            lock (_subLock) { _subs.Add(writer); }
+            return new Subscription(() => { lock (_subLock) _subs.Remove(writer); });
+        }
+        public void Unsubscribe(IDisposable sub) => sub.Dispose();
+
+        private sealed class Subscription : IDisposable
+        {
+            private readonly Action _action;
+            public Subscription(Action action) { _action = action; }
+            public void Dispose() => _action();
+        }
 
         public BotStore(string path)
         {
@@ -579,6 +621,22 @@ namespace GeneratedBot
                 cmd.Parameters.AddWithValue("$payload", (object?)payload ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("$ts", DateTime.UtcNow.ToString("o"));
                 cmd.ExecuteNonQuery();
+
+                var evt = new
+                {
+                    id = (long?)null,
+                    chatId,
+                    direction,
+                    nodeType,
+                    content = content ?? string.Empty,
+                    payload,
+                    timestamp = DateTime.UtcNow.ToString("o")
+                };
+                lock (_subLock)
+                {
+                    foreach (var w in _subs.ToArray())
+                        if (!w.TryWrite(evt)) { _subs.Remove(w); w.TryComplete(); }
+                }
             }
             catch (Exception ex)
             {
@@ -756,7 +814,24 @@ function load(){
     fetch('api/logs?limit=200').then(function(r){return r.json()})
   ]).then(function(d){render(d[0],d[1])}).catch(function(){});
 }
-load();setInterval(load,5000);
+var evSource = new EventSource('api/events');
+evSource.onmessage=function(e){
+  if(e.data&&e.data!='{}'){
+    try{var evt=JSON.parse(e.data);
+    if(evt.direction){
+      var logsEl=document.getElementById('logs');
+      var cls=evt.direction==='in'?'in':(evt.direction==='error'?'err':'out');
+      var label=evt.direction==='in'?'вход':(evt.direction==='error'?'ошибка':'выход');
+      var text=evt.payload?(evt.content?evt.content+' '+evt.payload:evt.payload):evt.content;
+      var row=document.createElement('tr');
+      row.innerHTML='<td class=n>'+time(evt.timestamp)+'</td><td class=n>'+evt.chatId+'</td><td><span class=tag '+cls+'>'+label+'</span></td><td>'+evt.nodeType+'</td><td class=c>'+esc(text)+'</td>';
+      logsEl.insertBefore(row,logsEl.firstChild);
+      while(logsEl.children.length>200)logsEl.removeChild(logsEl.lastChild);
+    }}catch(e){}
+  }
+};
+evSource.onerror=function(){};
+load();
 </script>
 </body>
 </html>";

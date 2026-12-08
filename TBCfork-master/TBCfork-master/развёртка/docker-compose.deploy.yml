@@ -23,6 +23,7 @@ services:
       - "3000:80"
 
   db:
+    env_file: .env
     image: postgres:17
     restart: unless-stopped
     environment:
